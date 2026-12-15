@@ -3047,6 +3047,36 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){MUS.els.fo
 const NETP=38999,NNUM=['x','y','z','h','sp','vx','vz','vy','vf','vr','u','pitch','roll','thr','brk','boost','health','s','d','lap','total','rank','prevRank','driftT','driftScore','lastLap','bestLap','finishT','itemT','wrong','air','rear','lastHit','ud','idx','lapStart'];
 const NFLG=['grounded','boosting','drift','finished','elim','auto'];
 const NET={role:null,go:false,hellos:{},helloSent:false,tS:0,tI:0,snap:null,snapAt:0,pj:new Map(),hz:new Map(),evq:[],pis:{},rx:{},lastRx:0,ips:[],err:'',lastKey:'',chk:0,sentOver:false,lostShown:false};
+const NET_NATIVE=(typeof window!=='undefined')?window.PVNet:undefined;
+const RELAY_DEF='wss://phantom-velocity-relay.onrender.com';
+const relayUrl=()=>(SV&&SV.s&&SV.s.relay)||RELAY_DEF;
+const RCH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const genCode=()=>{let s='';for(let i=0;i<5;i++)s+=RCH[Math.floor(Math.random()*RCH.length)];return s};
+function makeWsNet(url){let ws=null,st='off',q=[],cl=new Set(),role=null,gen=0,pT=0,toT=0,code='';
+  const raw=o=>{try{if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))}catch(e){}};
+  const stop=()=>{clearInterval(pT);clearTimeout(toT)};
+  function open(first){gen++;const g=gen;stop();st=role==='host'?'wait':'join';
+    try{ws=new WebSocket(url)}catch(e){st='err:'+(e.message||'WebSocket indisponible');return}
+    toT=setTimeout(()=>{if(g===gen&&(st==='wait'||st==='join')){st='err:le serveur ne répond pas (réessaie dans une minute)';try{ws.close()}catch(e){}}},50000);
+    ws.onopen=()=>{if(g!==gen)return;raw(first);pT=setInterval(()=>raw({op:'ping'}),15000)};
+    ws.onmessage=e=>{if(g!==gen)return;let m;try{m=JSON.parse(e.data)}catch(x){return}
+      if(m.op==='ok'){clearTimeout(toT);if(role==='guest')st='conn'}
+      else if(m.op==='in'){cl.add(m.id);st='conn'}
+      else if(m.op==='out'){cl.delete(m.id);q.push(m.id+'\t'+JSON.stringify({t:'bye'}))}
+      else if(m.op==='d'&&typeof m.p==='string'){q.push((role==='host'?m.id:1)+'\t'+m.p)}
+      else if(m.op==='bye'){q.push('1\t'+JSON.stringify({t:'bye'}));st='lost'}
+      else if(m.op==='err'){st='err:'+m.msg}};
+    ws.onerror=()=>{if(g===gen&&!/^err/.test(st))st='err:serveur injoignable'};
+    ws.onclose=()=>{if(g!==gen)return;stop();if(/^err|^lost|^off/.test(st))return;st=st==='conn'?'lost':'err:serveur injoignable'}}
+  const take=()=>q.splice(0,400);
+  return{status:()=>st,ips:()=>code?'wlan0='+code:'',
+    host(c){role='host';code=c;cl.clear();q=[];open({op:'host',code:c})},
+    join(c){role='guest';code='';q=[];open({op:'join',code:c})},
+    send(s){raw({op:'d',p:s})},sendTo(id,s){raw({op:'d',to:id,p:s})},
+    pollN(){return take().join('\n')},poll(){return take().map(l=>l.slice(l.indexOf('\t')+1)).join('\n')},
+    clients(){return[...cl].join(',')},
+    close(){gen++;stop();try{if(ws)ws.close()}catch(e){}ws=null;st='off';q=[];cl.clear()}}}
+function netUse(online){try{if(window.PVNet&&window.PVNet.close)window.PVNet.close()}catch(e){}UI.online=!!online;window.PVNet=online?makeWsNet(relayUrl()):NET_NATIVE}
 const netOK=()=>typeof window!=='undefined'&&!!window.PVNet;
 const netSt=()=>{try{return window.PVNet.status()}catch(e){return'off'}};
 const netSend=o=>{try{window.PVNet.send(JSON.stringify(o))}catch(e){}};
@@ -3056,7 +3086,7 @@ function netClients(){if(NET.role!=='host')return[];try{if(netMulti()){const s=w
 function netPoll(){let s='';const mu=netMulti();try{s=mu?window.PVNet.pollN():window.PVNet.poll()}catch(e){return[]}if(!s)return[];const o=[];for(const l of s.split('\n')){try{if(mu){const k=l.indexOf('\t'),m=JSON.parse(l.slice(k+1));m._id=+l.slice(0,k);o.push(m)}else{const m=JSON.parse(l);m._id=1;o.push(m)}}catch(e){}}return o}
 function netIpList(){let s='';try{s=window.PVNet.ips()}catch(e){}const a=s?s.split(',').map(x=>x.split('=')):[];const pref=a.filter(x=>/^(wlan|ap|swlan|softap|wifi|p2p)/i.test(x[0]));return(pref.length?pref:a).map(x=>x[1])}
 function netReset(){NET.hellos={};NET.pis={};NET.rx={};NET.helloSent=false;NET.snap=null;NET.pj.clear();NET.hz.clear();NET.evq.length=0;NET.err='';NET.lastKey='';NET.sentOver=false;NET.lostShown=false}
-function netHost(){netReset();NET.role='host';NET.go=true;try{window.PVNet.host(NETP)}catch(e){NET.err=String(e)}NET.ips=netIpList()}
+function netHost(){netReset();NET.role='host';NET.go=true;try{window.PVNet.host(UI.online?NET.code:NETP)}catch(e){NET.err=String(e)}NET.ips=netIpList()}
 function netJoin(ip){netReset();NET.role='guest';NET.go=true;try{window.PVNet.join(ip,NETP)}catch(e){NET.err=String(e)}}
 function netClose(){try{window.PVNet.close()}catch(e){}NET.role=null;NET.go=false;netReset()}
 function netHelloMsg(){const c=carById(SV.sel);return{t:'hello',car:c.id,up:upOf(c),cust:custOf(c),nm:myName()}}
@@ -3267,8 +3297,9 @@ const rating=(def,up)=>{const p=derive(def,up);return Math.min(99,Math.round((p.
 const ring=(v,c)=>'<div class="rg" style="--v:'+v+';--rc:'+(c||'#38e1ff')+'"><b>'+v+'</b><small>NOTE</small></div>';
 const chip=(c)=>'<span class="chip c'+c.cls+'">'+c.cls+'</span>';
 const rar=c=>'<span class="rar r'+c.rar+'">'+RAR[c.rar]+'</span>';
+const relayRow=()=>'<details class="dim" style="margin:8px 0"><summary>Serveur en ligne</summary><div class="r"><input id="nrelay" class="txt" value="'+relayUrl()+'" spellcheck="false" autocomplete="off"></div></details>';
 const CRUMB={modes:'JOUER',play:'JOUER › COURSE',career:'JOUER › SOLO',champ:'JOUER › SOLO',events:'JOUER › DÉFIS',winter:'ÉVÉNEMENT',missions:'RÉCOMPENSES',collection:'GARAGE',shop:'GARAGE › BOUTIQUE',multi:'MULTIJOUEUR',net:'MULTIJOUEUR › RÉSEAU',settings:'PARAMÈTRES',profile:'PROFIL',credits:'INFOS',music:'AUDIO'};
-const topbar=(back,title)=>'<div class="tb">'+(back?'<button class="btn sm" data-a="go" data-v="'+back+'">'+ico('left')+'RETOUR</button>':'')+'<h2>'+(CRUMB[UI.scr]?'<small class="crumb">'+CRUMB[UI.scr]+'</small>':'')+(title||'')+'</h2><div class="cr"><b>'+SV.credits.toLocaleString('fr-FR')+'</b> CR</div></div>';
+const topbar=(back,title)=>'<div class="tb">'+(back?'<button class="btn sm" data-a="go" data-v="'+back+'">'+ico('left')+'RETOUR</button>':'')+'<h2>'+(CRUMB[UI.scr]?'<small class="crumb">'+(UI.scr==='net'&&UI.online?'MULTIJOUEUR › EN LIGNE':CRUMB[UI.scr])+'</small>':'')+(title||'')+'</h2><div class="cr"><b>'+SV.credits.toLocaleString('fr-FR')+'</b> CR</div></div>';
 const SCR={
  title:()=>'<div class="logo"><small>THE SPEED OF LIGHT · THE SHADOW OF CHAOS</small><h1>PHANTOM<br>VELOCITY</h1><p>Combat racing 3D</p>'+(SV.s.winter!==false?'<div class="wfmark">❄ WINTERFEST ❄</div>':'')+'<button class="btn big" data-a="start">APPUYER POUR COMMENCER</button><div class="hint">Le son démarre au premier appui</div></div>',
  menu:()=>{const nx=EV_TIERS.findIndex(x=>M().ev<x[0]),dg=passClaimable(),de=evClaimable();
@@ -3297,8 +3328,8 @@ const SCR={
   CUPS.forEach(cup=>{const open=!cup.need||(ch.done[cup.need]&&ch.done[cup.need]<=3),best=ch.done[cup.id];h+='<div class="ev'+(open?'':' lk')+'" style="--c:'+TK(cup.r[0]).col+'"><div><b>'+cup.n+'</b><small>'+cup.r.length+' manches · '+cup.opp+' adversaires · '+cup.laps+' tours · '+cup.rw.toLocaleString('fr-FR')+' CR au titre'+(best?' · meilleur : P'+best:'')+(open?'':' · termine la coupe précédente (top 3)')+'</small></div><div class="stars">'+(best===1?'★★★':best===2?'★★☆':best===3?'★☆☆':'☆☆☆')+'</div><button class="btn sm" data-a="champgo" data-v="'+cup.id+'"'+(open?'':' disabled')+'>JOUER</button></div>'});return h},
  multi:()=>topbar('modes','MULTIJOUEUR')+'<div class="mpg"><h3 class="mph">SUR CET APPAREIL</h3>'+
   '<button class="mpc" data-a="split" style="--c:#38e1ff"><span class="mpi">🎮</span><span class="mpt"><b>ÉCRAN PARTAGÉ</b><em>2 JOUEURS</em><small>Deux joueurs sur le même appareil, écran coupé en deux. Manettes Bluetooth ou clavier.</small></span><span class="mar">›</span></button>'+
-  '<h3 class="mph">RÉSEAU LOCAL</h3><button class="mpc" data-a="go" data-v="net" style="--c:#ff3d7f"><span class="mpi">📡</span><span class="mpt"><b>RÉSEAU</b><em>2 À 4 TÉLÉPHONES</em><small>Un téléphone crée la partie (hotspot), les amis la rejoignent avec l\'adresse. Chacun joue sur son écran.</small></span><span class="mar">›</span></button>'+
-  '<h3 class="mph">EN LIGNE</h3><div class="mpc off" style="--c:#8a8fa8"><span class="mpi">🌐</span><span class="mpt"><b>EN LIGNE</b><em>BIENTÔT</em><small>Salons, matchmaking et classement mondial : il faut un serveur.</small></span></div></div>',
+  '<h3 class="mph">RÉSEAU LOCAL</h3><button class="mpc" data-a="nlocal" style="--c:#ff3d7f"><span class="mpi">📡</span><span class="mpt"><b>RÉSEAU</b><em>2 À 4 TÉLÉPHONES</em><small>Un téléphone crée la partie (hotspot), les amis la rejoignent avec l\'adresse. Chacun joue sur son écran.</small></span><span class="mar">›</span></button>'+
+  '<h3 class="mph">EN LIGNE</h3><button class="mpc" data-a="oplay" style="--c:#ffc233"><span class="mpi">🌐</span><span class="mpt"><b>EN LIGNE</b><em>2 À 4 JOUEURS · CODE DE SALON</em><small>Joue avec un ami dans une autre ville ou un autre pays. L\'un crée un salon, l\'autre tape le code.</small></span><i class="mpg">›</i></button></div>',
  play:()=>{const C=UI.cfg;
   return topbar('modes','CHOISIS TON CIRCUIT')+'<p class="dim pmode">Mode : <b>'+(MODE_N[C.mode]||'COURSE')+'</b> · touche une carte pour régler la course</p><div class="pgrid">'+TRACKS.map((k,i)=>k.hide?'':'<button class="pc'+(i===C.track?' on':'')+'" data-a="trk" data-v="'+i+'" style="--c:'+k.col+'"><span class="pct"><canvas width="120" height="120" data-t="'+i+'"></canvas></span><span class="pcx"><b>'+k.name+'</b><small>'+k.sub+'</small><i class="pks">'+'★'.repeat(k.diff)+'<s>'+'★'.repeat(5-k.diff)+'</s></i><em>'+(SV.best[k.id]?'Record '+fmt(SV.best[k.id]):'Aucun record')+'</em><u class="ptag">'+(()=>{try{return (buildTrack(k).L/1000).toFixed(1).replace('.',',')+' km'}catch(e){return ''}})()+(k.sc?' · ⚡ raccourcis':'')+(i>=9&&!k.winter?' · NOUVEAU':'')+'</u></span></button>').join('')+'</div>'},
  popt:()=>{const C=UI.cfg,t=TRACKS[C.track],M2=[['race','COURSE RAPIDE'],['time','CONTRE-LA-MONTRE'],['elim','ÉLIMINATION'],['storm','❄ BLIZZARD'],['custom','PERSONNALISÉE']];
@@ -3319,20 +3350,22 @@ const SCR={
    '<div class="gvmid"><div class="gstat">'+ring(rating(c,up),'#38e1ff')+bars(c,up)+'</div></div>'+
    '<div class="gvbar"><button class="btn" data-a="shop">🛒 BOUTIQUE</button><button class="btn" data-a="gedit" data-v="1"'+(has?'':' disabled')+'>🔧 MODIFIER</button>'+act+'</div></div>';
   return'<div class="gsheet gnew">'+topbar(null,'MODIFIER').replace('<h2>','<button class="btn sm" data-a="gedit" data-v="0">'+ico('left')+'RETOUR</button><h2>')+'<div class="gh"><button class="btn xs" data-a="gprev">'+ico('left')+'</button><div class="gn">'+chip(c)+' '+rar(c)+'<h3>'+c.name+'</h3><small class="gsub">'+CLS[c.cls]+' · '+c.drive+' · '+Math.round(c.mass)+' kg · '+(UI.gi+1)+'/'+CARS.length+'</small></div>'+ring(rating(c,up),'#38e1ff')+'<button class="btn xs" data-a="gnext">'+ico('right')+'</button></div><div class="gmain"><div class="grail">'+tabs+'</div><div class="gpanel"><div class="gb">'+body+'</div></div></div><div class="bar">'+act+'</div></div>'},
- net:()=>{const C=UI.cfg,t=TRACKS[C.track],hd=topbar(null,'RÉSEAU').replace('<h2>','<button class="btn sm" data-a="nback">'+ico('left')+'RETOUR</button><h2>');let b='';
+ net:()=>{const C=UI.cfg,t=TRACKS[C.track],hd=topbar(null,UI.online?'EN LIGNE':'RÉSEAU').replace('<h2>','<button class="btn sm" data-a="nback">'+ico('left')+'RETOUR</button><h2>');let b='';
   if(!netOK())b='<p>Le multijoueur réseau (2 à 4 téléphones) fonctionne dans l\'<b>APK Android</b>, installé sur chaque téléphone. Ici, dans le lien web, utilise <b>2 JOUEURS</b> (écran partagé sur PC).</p>';
+  else if(!NET.role&&UI.online)b='<p class="dim">Un joueur <b>crée un salon</b> et donne le code aux autres (jusqu\'à 3 amis). Les autres choisissent <b>REJOINDRE</b> et tapent le code. Il faut une connexion internet.</p>'+relayRow()+'<div class="bar"><button class="btn big" data-a="nhost">CRÉER UN SALON</button><button class="btn big" data-a="njoin">REJOINDRE</button></div>';
   else if(!NET.role)b='<p class="dim">Tous les téléphones (2 à 4) doivent être sur le même réseau : le hotspot de l\'hôte, ou le même Wi-Fi.</p><div class="bar"><button class="btn big" data-a="nhost">CRÉER LA PARTIE</button><button class="btn big" data-a="njoin">REJOINDRE</button></div>';
   else{const st=netSt(),bad=NET.err||/^err|lost/.test(st);
     if(NET.role==='host'){
-      if(bad)b='<p class="bad">Connexion impossible ou perdue ('+(NET.err||st.replace(/^err:/,''))+').</p><div class="bar"><button class="btn big" data-a="nhost">RECOMMENCER</button></div>';
+      if(bad)b='<p class="bad">Connexion impossible ou perdue ('+(NET.err||st.replace(/^err:/,''))+').</p>'+(UI.online?relayRow():'')+'<div class="bar"><button class="btn big" data-a="nhost">RECOMMENCER</button></div>';
       else{const cls=netClients(),rd=cls.filter(id=>NET.hellos[id]),ipb='<div class="ipbox">'+(NET.ips.length?NET.ips.join(' · '):'active le hotspot…')+'</div>';
         if(rd.length){b='<p class="ok">'+(rd.length+1)+' joueurs : <b>vous</b>'+rd.map((id,i)=>' · J'+(i+2)+' <b>'+carById(NET.hellos[id].car).name+'</b>').join('')+'</p><p class="dim">'+t.name+' · '+C.laps+' tours · '+Math.max(0,Math.min(C.opp,6-rd.length))+' adversaires. Change le circuit et les réglages dans COURSE si besoin.'+(rd.length<3?' D\'autres téléphones peuvent encore rejoindre avec cette adresse :':'')+'</p>'+(rd.length<3?ipb:'')+'<div class="bar"><button class="btn big" data-a="nlaunch">LANCER LA COURSE</button></div>'}
         else if(cls.length)b='<p class="dim">Connexion…</p>';
+        else if(UI.online)b='<p>Donne ce <b>code</b> à tes amis. Ils choisissent <b>MULTIJOUEUR › EN LIGNE › REJOINDRE</b> et le tapent :</p>'+ipb+'<p class="dim">'+(st==='wait'?'Connexion au serveur… (la première fois, cela peut prendre une minute)':'En attente des autres joueurs…')+'</p>';
         else b='<p>1. Active le <b>partage de connexion (hotspot)</b> de ce téléphone.<br>2. Sur les autres téléphones (jusqu\'à 3) : connecte-les à ce hotspot, ouvre le jeu, <b>RÉSEAU 2-4 → REJOINDRE</b> et tape cette adresse :</p>'+ipb+'<p class="dim">En attente des autres téléphones…</p>'}}
     else{
       if(st==='conn')b='<p class="ok">Connecté à l\'hôte.</p><p class="dim">En attente du lancement de la course par l\'hôte…</p>';
       else if(NET.go&&st==='join')b='<p class="dim">Connexion à l\'hôte…</p>';
-      else b=(bad?'<p class="bad">Connexion impossible ('+(NET.err||st.replace(/^err:/,'')||'perdue')+'). Vérifie l\'adresse et que l\'hôte a bien créé la partie.</p>':'<p>Tape l\'adresse affichée sur le téléphone de l\'hôte :</p>')+'<div class="r"><input id="nip" class="txt" inputmode="decimal" placeholder="192.168.43.1" value="'+(SV.s.nip||'192.168.43.1')+'" spellcheck="false" autocomplete="off"></div><div class="bar"><button class="btn big" data-a="nconn">SE CONNECTER</button></div>'}}
+      else b=(bad?'<p class="bad">Connexion impossible ('+(NET.err||st.replace(/^err:/,'')||'perdue')+'). '+(UI.online?'Vérifie le code et que le salon est bien créé.':'Vérifie l\'adresse et que l\'hôte a bien créé la partie.')+'</p>':'<p>'+(UI.online?'Tape le code du salon donné par ton ami :':'Tape l\'adresse affichée sur le téléphone de l\'hôte :')+'</p>')+(UI.online?'<div class="r"><input id="nip" class="txt" maxlength="8" style="text-transform:uppercase;letter-spacing:.3em;text-align:center" placeholder="CODE" value="'+(SV.s.ncode||'')+'" spellcheck="false" autocomplete="off" autocapitalize="characters"></div>'+relayRow():'<div class="r"><input id="nip" class="txt" inputmode="decimal" placeholder="192.168.43.1" value="'+(SV.s.nip||'192.168.43.1')+'" spellcheck="false" autocomplete="off"></div>')+'<div class="bar"><button class="btn big" data-a="nconn">SE CONNECTER</button></div>'}}
   return'<div class="pn nets">'+hd+'<div class="gb">'+b+'</div></div>'},
  collection:()=>topbar('menu','COLLECTION · '+SV.cars.length+' / '+CARS.length)+'<div class="grid">'+CARS.map((c,i)=>'<button class="cd q'+c.rar+(owned(c.id)?'':' lk')+'" data-a="gcar" data-v="'+i+'"><span class="cls">'+c.cls+'</span><b>'+c.name+'</b>'+rar(c)+'<small>'+(owned(c.id)?'POSSÉDÉE':c.price.toLocaleString('fr-FR')+' CR')+'</small></button>').join('')+'</div><p class="dim pad">'+CARS.length+' voitures en jeu. Chaque classe (D, C, B, A, S, X, R, V) a sa conduite propre.</p>',
  events:()=>{const d=dayIdx(),act=[0,1,2].map(i=>EVENTS[(d*3+i)%EVENTS.length]),dl=SV.daily,g=[['Gagner 1 course',dl.w?1:0,1],['Cumuler 2 000 points de drift',Math.min(2000,dl.d),2000],['Toucher 3 adversaires',Math.min(3,dl.h),3]],all=g.every(x=>x[1]>=x[2]);
@@ -3414,6 +3447,7 @@ function applyQ(){Q=Object.assign({},QUALS[SV.s.q]||QUALS.BALANCED);try{applyQua
 /* écran de chargement */
 const LTIPS=['Remplis ta jauge de nitro en dérapant, puis active-la au bon moment : le NITRO PARFAIT donne un gros bonus.','Ramasse les cubes lumineux sur la piste pour obtenir un power-up.','Garde un power-up défensif quand un adversaire te colle derrière toi.','Les sapins illuminés du circuit Winterfest Valley annoncent la ligne droite.','Un drift bien tenu rapporte du nitro et des points.','Dans les réglages, la qualité auto baisse les graphismes si ton téléphone saccade.','Gagne des coupes pour débloquer la suite du championnat.','Joyeux Winterfest ! De la neige tombe sur plusieurs circuits.'];
 function showLoad(cfg){try{const el=$('load');if(!el)return;const t=cfg&&cfg.track;el.innerHTML='<div class="ldlogo"><b>PHANTOM<br>VELOCITY</b><i>WINTER RUSH · ÉDITION DÉCEMBRE</i></div><div class="ld"><small>❄ CHARGEMENT DE LA COURSE</small><h2>'+(t?t.name:'PHANTOM VELOCITY')+'</h2><p class="sub">'+(t&&t.sub||'')+'</p><div class="ldrow"><div class="pb"><u></u></div><b class="ldp">0%</b></div><p class="tip">'+LTIPS[Math.floor(Math.random()*LTIPS.length)]+'</p></div>';el.hidden=false}catch(e){}}
+function saveRelay(){try{const e=$('nrelay');const v=e&&e.value.trim();if(v&&/^wss?:\/\/[^\s]+$/i.test(v)){SV.s.relay=v===RELAY_DEF?undefined:v;save()}}catch(e){}}
 function cineShow(R){try{let el=$('cine');if(!el){el=document.createElement('div');el.id='cine';$('app').appendChild(el)}
   const t=R.def,cl=(typeof CLS!=='undefined'&&CLS[SV.cls])?'':'';el.innerHTML='<div class="cbar t"></div><div class="cbar b"></div><div class="ctitle"><small>'+(R.mode==='elim'?'ÉLIMINATION':R.mode==='time'?'CONTRE-LA-MONTRE':R.mode==='storm'?'BLIZZARD':'COURSE')+' · '+R.laps+' TOUR'+(R.laps>1?'S':'')+'</small><h1>'+escH(t.name)+'</h1><p>'+escH(t.sub||'')+'</p></div><div class="cskip">TOUCHER POUR PASSER ›</div>';
   el.hidden=false;el.className='on';document.body.classList.add('cin');
@@ -3461,8 +3495,10 @@ mode(d){const C=UI.cfg;C.mode=d.v;if(UI.scr!=='play'&&UI.scr!=='popt')C.p2=false
  champquit(){if(SV.champ)SV.champ.cur=null;save();setScreen('champ')},
  storygo(d){let ev;CAREER.forEach(c=>c.ev.forEach(e=>{if(e.id===d.v)ev=e}));const t=TK(ev.t);startRace({track:t,mode:ev.mode,laps:ev.laps,nOpp:ev.opp,diff:ev.diff,items:true,damage:true,wet:!!t.rain,career:ev,rewardMul:1})},
  resume(){togglePause(false)},restart(){UI.paused=false;startRace(UI.last)},retry(){startRace(UI.last)},quit(){qualityReview();const was=R&&R.net;if(was&&!R.over)netSend({t:'bye'});if(was&&NET.role==='guest')NET.helloSent=false;const tb=R&&R.cfg&&R.cfg.tuto;endRace();go(tb?'tuto':was&&netOK()&&netSt()==='conn'?'net':'menu')},
- nback(){netClose();setScreen('multi')},nhost(){if(!netOK())return;netHost();setScreen('net')},njoin(){NET.role='guest';NET.go=false;NET.err='';setScreen('net')},
- nconn(){const e=$('nip'),ip=((e&&e.value)||'').trim();if(!ip)return;SV.s.nip=ip;save();netJoin(ip);setScreen('net')},
+ nlocal(){netUse(false);setScreen('net')},
+ oplay(){netUse(true);NET.role=null;NET.go=false;NET.err='';setScreen('net')},
+ nback(){netClose();netUse(false);setScreen('multi')},nhost(){if(UI.online){saveRelay();netUse(true);NET.code=genCode()}if(!netOK())return;netHost();if(UI.online)NET.ips=[NET.code];setScreen('net')},njoin(){NET.role='guest';NET.go=false;NET.err='';setScreen('net')},
+ nconn(){const e=$('nip');let ip=((e&&e.value)||'').trim();if(!ip)return;if(UI.online){ip=ip.toUpperCase().replace(/[^A-Z0-9]/g,'');if(ip.length<4)return;SV.s.ncode=ip;saveRelay();netUse(true);NET.go=false}else SV.s.nip=ip;save();netJoin(ip);setScreen('net')},
  nlaunch(){const ids=netClients().filter(id=>NET.hellos[id]).slice(0,3);if(!ids.length)return;const C=UI.cfg,t=TRACKS[C.track],car=carById(SV.sel),cu=custOf(car),seed=Date.now()&0xffffff;
   const cu1=Object.assign({},cu),used=[cu1.col],ALT=['#ff7a3d','#38e1ff','#b36bff','#2fd6a0','#f2b705','#ff3d7f','#ffffff'];
   const pl=ids.map((id,i)=>{const h=NET.hellos[id],c2=carById(h.car),cu2=Object.assign({},h.cust||{});if(!cu2.col)cu2.col=c2.col;if(used.includes(cu2.col))cu2.col=ALT.find(x=>!used.includes(x))||cu2.col;used.push(cu2.col);return{nid:id,car:h.car,up:h.up||{},cust:cu2,name:(h.nm||('J'+(i+2))).slice(0,12)}});
