@@ -777,6 +777,11 @@ body.cin #hud,body.cin #touch{opacity:0!important}
 #app .tb.pbn{padding:3px 8px 3px 3px;gap:6px;max-width:min(400px,100%)}
 #app .tb.pbn .bgift{width:30px;height:30px;font-size:15px}
 #app .phead h2{font-size:18px}
+
+/* v51 — Phantom Pass */
+#app .pprem{border-image:linear-gradient(135deg,#ffd24d,#e8433d,#2fe8a0) 1;background:linear-gradient(160deg,rgba(60,20,10,.55),rgba(8,24,20,.55))}
+#app .pprem h3{color:#ffd24d}
+#app .pprem .r,#app .pn .r.pay{flex-wrap:wrap;gap:6px 10px}#app .pn .r b{font-size:15px!important}#app .pn .r .btn.sm{padding:6px 12px;font-size:11px;margin-left:auto}
 </style>
 <div id="app">
  <canvas id="gl"></canvas>
@@ -3824,6 +3829,49 @@ Object.assign(ACT,{
 Object.assign(ACT,{
  musplay(d){SV.s.mtrack=d.v;save();try{musStart(MUS.cat||'menu',true)}catch(e){}setScreen('music')},
  musauto(){delete SV.s.mtrack;save();try{musStart(MUS.cat||'menu',true)}catch(e){}setScreen('music')}});
+/* ================= v51 : déblocage progressif (avatars/bannières) + PHANTOM PASS Premium Winterfest ================= */
+const PREM_PRICE='2 500 FCFA',PREM_OM='689989200',PREM_MOMO='674834731',PREM_SEC='69175f3c5a618b63e1a0';
+const PA='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+function h53(s,sd){let h1=0xdeadbeef^sd,h2=0x41c6ce57^sd;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0)}
+function premCode(id){let n=h53(PREM_SEC+id,1),o='';for(let i=0;i<8;i++){o+=PA[n%31];n=Math.floor(n/31)}return o.slice(0,4)+'-'+o.slice(4)}
+/* nouveautés Winterfest */
+FRAMES.push({id:'f7',n:'Guirlande',c:'linear-gradient(135deg,#e8433d,#ffd24d,#2fe8a0)',r:3});
+TITLES.push('Roi du Winterfest','Père Noël des circuits');
+SKINS.push({id:'wfcandy',n:'Canne Winterfest',r:3,col:'#d92b3a',fin:'gloss',liv:'side',lc:'#ffffff',rim:'#ffffff',neon:'#ffffff',xm:1},{id:'wfpine',n:'Sapin Premium',r:3,col:'#0d5c36',fin:'irid',liv:'fade',lc:'#ffd24d',rim:'#ffd24d',neon:'#2fe8a0',xm:1},{id:'wfsnow',n:'Neige éternelle',r:4,col:'#f4fbff',fin:'chrome',liv:'carbon',lc:'#9fe0ff',rim:'#38e1ff',neon:'#9fe0ff',xm:1},{id:'wfgold',n:'Cadeau doré',r:4,col:'#e0b24a',fin:'chrome',liv:'center',lc:'#e8433d',rim:'#e8433d',neon:'#ffd24d',xm:1});
+const PREM=[{k:'cr',v:5000},{k:'part',v:'n1'},{k:'avatar',v:65},{k:'cr',v:8000},{k:'skin',v:'wfcandy'},{k:'banner',v:'bi29'},{k:'frame',v:'f7'},{k:'cr',v:12000},{k:'avatar',v:66},{k:'title',v:10},{k:'banner',v:'bi15'},{k:'skin',v:'wfpine'},{k:'cr',v:15000},{k:'avatar',v:67},{k:'part',v:'n2'},{k:'banner',v:'bi25'},{k:'cr',v:20000},{k:'avatar',v:68},{k:'cr',v:25000},{k:'skin',v:'wfsnow'},{k:'avatar',v:69},{k:'banner',v:'bi26'},{k:'cr',v:30000},{k:'avatar',v:38},{k:'banner',v:'bi34'},{k:'title',v:11},{k:'skin',v:'wfgold'},{k:'part',v:'e6'}];
+/* déblocage progressif : 1 avatar tous les 3 points, 1 bannière tous les 4 (points = courses + 2 × victoires) */
+const RES_AV=[65,66,67,68,69,38,46,89],RES_BN=[15,25,26,29,34];
+const PROG_AV=Array.from({length:60},(_,j)=>30+j).filter(i=>!RES_AV.includes(i)),PROG_BN=Array.from({length:50},(_,k)=>k).filter(k=>!RES_BN.includes(k)).map(k=>'bi'+k);
+function progScore(){return(SV.stats.races||0)+2*(SV.stats.wins||0)}
+function progUnlock(){const m=M(),sc=progScore(),na=Math.min(PROG_AV.length,4+Math.floor(sc/3)),nb=Math.min(PROG_BN.length,4+Math.floor(sc/4)),got=[];
+  for(let j=0;j<na;j++)if(!m.avs.includes(PROG_AV[j])){m.avs.push(PROG_AV[j]);got.push('🎭 '+AV_N[PROG_AV[j]])}
+  for(let k=0;k<nb;k++)if(!m.bns.includes(PROG_BN[k])){m.bns.push(PROG_BN[k]);const B=BANNERS.find(x=>x.id===PROG_BN[k]);got.push('🏳️ '+(B?B.n:'bannière'))}
+  if(got.length)save();return got}
+function progNext(){const sc=progScore(),a=3-(sc%3),b=4-(sc%4);return Math.min(a,b)}
+const _mr0=metaRace;metaRace=function(o){const r=_mr0(o),g=progUnlock();return g.length?r.replace(/<\/div>$/,g.slice(0,3).map(x=>'<span>Débloqué : '+x+'</span>').join('')+(g.length>3?'<span>+ '+(g.length-3)+' autre(s)</span>':'')+'</div>'):r};
+/* Phantom Pass premium */
+function premId(){const m=M();if(!m.pid){let s='';for(let i=0;i<8;i++)s+=PA[Math.floor(Math.random()*31)];m.pid='PV-'+s.slice(0,4)+'-'+s.slice(4);save()}return m.pid}
+function premClaimable(){const m=M();if(!m.prem)return 0;m.pcl=m.pcl||{};let n=0;PREM.forEach((g,i)=>{if(m.pts>=(i+1)*PASS_PTS&&!m.pcl[i])n++});return n}
+const _pc0=passClaimable;passClaimable=function(){return _pc0()+premClaimable()};
+CRUMB.prem='RÉCOMPENSES › PREMIUM';
+const _sm0=SCR.missions;
+SCR.missions=()=>{progUnlock();const m=M();m.pcl=m.pcl||{};let h=_sm0();
+  const lvl=Math.min(PREM.length,Math.floor(m.pts/PASS_PTS)),
+   card='<div class="pn pprem"><h3>👑 PHANTOM PASS · WINTERFEST</h3><p class="dim">'+(m.prem?'Pass premium <b style="color:#ffd24d">ACTIF</b>. Récupère tes '+PREM.length+' récompenses de Noël au fil des paliers.':PREM.length+' récompenses exclusives sur le thème de Noël : 4 skins, avatars, bannières, cadre, titres, pièces et crédits.')+'</p>'+(m.prem?'':'<button class="btn big" data-a="go" data-v="prem">ACTIVER LE PASS · '+PREM_PRICE+'</button>')+'<p class="dim" style="margin:8px 0 0">🎭 Prochain déblocage gratuit d\'avatar ou de bannière dans '+progNext()+' point(s) de course (1 point par course, 2 par victoire).</p></div>';
+  h=h.replace('<div class="pn"><h3>PALIERS DE CADEAUX</h3>',card+'<div class="pn"><h3>PALIERS GRATUITS</h3>');
+  const lst='<div class="pn"><h3>👑 PALIERS PREMIUM · '+(m.prem?lvl+' / '+PREM.length:'verrouillés')+'</h3>'+PREM.map((g,i)=>tierRow(g,i,(i+1)*PASS_PTS,m.prem?m.pts:-1,!!m.pcl[i],'premclaim')).join('')+'</div>';
+  return h+lst};
+SCR.prem=()=>{const m=M(),id=premId();
+  return topbar('missions','PHANTOM PASS PREMIUM')+'<div class="pn pprem"><h3>👑 WINTERFEST · '+PREM.length+' RÉCOMPENSES</h3><p class="dim">Skins Canne Winterfest, Sapin Premium, Neige éternelle et Cadeau doré, 6 avatars et 5 bannières de Noël, cadre Guirlande, 2 titres, pièces rares (Nitro bleu, Nitro plasma, Réacteur plasma) et jusqu\'à 100 000 CR.</p></div>'+
+  (m.prem?'<div class="pn"><h3>✔ PASS PREMIUM ACTIF</h3><p class="ok">Ton Phantom Pass premium est activé sur cet appareil. Merci !</p><div class="bar"><button class="btn big" data-a="go" data-v="missions">VOIR MES PALIERS</button></div></div>':
+  '<div class="pn"><h3>1 · FAIS LE DÉPÔT · '+PREM_PRICE+'</h3><p class="dim">Paiement réel, par Mobile Money, vers l\'un de ces deux numéros :</p><div class="r pay"><span>Orange Money</span><b style="font-size:17px;letter-spacing:.06em">'+PREM_OM+'</b><button class="btn sm" data-a="copy" data-v="'+PREM_OM+'">COPIER</button></div><div class="r pay"><span>MTN MoMo</span><b style="font-size:17px;letter-spacing:.06em">'+PREM_MOMO+'</b><button class="btn sm" data-a="copy" data-v="'+PREM_MOMO+'">COPIER</button></div></div>'+
+  '<div class="pn"><h3>2 · ENVOIE TA PREUVE</h3><p class="dim">Envoie la capture du paiement et ton <b>ID joueur</b> à Antares Miguel (sur WhatsApp, au même numéro). L\'activation est manuelle : tu reçois un code personnel pour cet appareil.</p><div class="ipbox" style="font-size:22px">'+id+'</div><div class="bar"><button class="btn sm" data-a="copy" data-v="'+id+'">COPIER MON ID</button></div></div>'+
+  '<div class="pn"><h3>3 · ENTRE TON CODE</h3><div class="r"><input id="pcode" class="txt" maxlength="9" style="text-transform:uppercase;letter-spacing:.25em;text-align:center" placeholder="XXXX-XXXX" spellcheck="false" autocomplete="off" autocapitalize="characters"></div><div class="bar"><button class="btn big" data-a="premact">ACTIVER LE PASS</button></div></div>')};
+Object.assign(ACT,{
+ premclaim(d){const m=M();m.pcl=m.pcl||{};const i=+d.v,g=PREM[i];if(!m.prem||!g||m.pcl[i]||m.pts<(i+1)*PASS_PTS)return;m.pcl[i]=1;const gg=Object.assign({},g);gg.dup=gApply(gg);save();setScreen('missions');showGift([gg])},
+ premact(){const m=M(),e=$('pcode'),v=((e&&e.value)||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(v.length<8){toast('Entre ton code à 8 caractères','info');return}
+  if(v===premCode(premId()).replace('-','')){m.prem=1;save();toast('Phantom Pass premium activé !','good');setScreen('prem')}else toast('Code invalide pour cet appareil','info')},
+ copy(d){try{navigator.clipboard.writeText(d.v).then(()=>toast('Copié : '+d.v,'info'),()=>toast(d.v,'info'))}catch(e){toast(d.v,'info')}}});
 
 boot();
 </script>
