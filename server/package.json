@@ -1,9 +1,0 @@
-{
-  "name": "phantom-velocity-relay",
-  "version": "1.0.0",
-  "description": "Relais WebSocket pour le mode online de Phantom Velocity",
-  "main": "server.js",
-  "scripts": { "start": "node server.js" },
-  "engines": { "node": ">=18" },
-  "dependencies": { "ws": "8.18.0" }
-}
