@@ -783,10 +783,13 @@ body.cin #hud,body.cin #touch{opacity:0!important}
 #app .pprem h3{color:#ffd24d}
 #app .pprem .r,#app .pn .r.pay{flex-wrap:wrap;gap:6px 10px}#app .pn .r b{font-size:15px!important}#app .pn .r .btn.sm{padding:6px 12px;font-size:11px;margin-left:auto}
 /* ===== v54 : profil à gauche, interface plus compacte ===== */
-.mtop .tb{margin-left:0;margin-right:auto}
-.mtop .mlogo{margin-left:auto;align-items:flex-end;text-align:right}
 #scr{zoom:.88}
-@media (orientation:portrait){.mtop .mlogo{margin-left:0;align-items:flex-start;text-align:left}}
+/* bannière de profil visible (le fond !important du .tb la masquait) */
+.tb.pbn{background:linear-gradient(90deg,rgba(2,8,20,.35),rgba(2,8,20,0) 55%),var(--pbg,#0b0a16)!important;background-size:cover!important;background-position:center!important}
+.mtop .tb.pbn{padding:5px 8px 5px 5px!important;gap:6px}
+.tb.pbn .cr,.mtop .tb .cr{font-size:11px;padding:2px 8px;letter-spacing:.06em}
+.tb.pbn .cr b,.mtop .tb .cr b{font-size:13px}
+.tb.pbn .bgift{width:32px;height:32px;font-size:16px}
 #scr .btn.sm{padding-inline:7px;letter-spacing:.02em}
 </style>
 <div id="app">
@@ -3304,7 +3307,7 @@ const SCR={
   const it=(a,v,ic,ti,sub,dot)=>'<button class="mt" data-a="'+a+'" data-v="'+v+'"><span class="mic">'+ic+'</span><span class="mtx"><b>'+ti+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span>'+(dot?'<u></u>':'')+'</button>';
   let song='Phantom Velocity OST';try{if(MUS&&MUS.cur&&TRK[MUS.cur])song=TRK[MUS.cur][0]+' — '+TRK[MUS.cur][1]}catch(e){}
   const rew=nx<0?'Tous les cadeaux obtenus':'Prochain : '+gName(EV_TIERS[nx][1]);
-  return'<div class="mtop">'+banner()+'<div class="mlogo"><b>PHANTOM<br>VELOCITY</b><i>WINTER RUSH · ÉDITION DÉCEMBRE</i></div></div>'+
+  return'<div class="mtop"><div class="mlogo"><b>PHANTOM<br>VELOCITY</b><i>WINTER RUSH · ÉDITION DÉCEMBRE</i></div>'+banner()+'</div>'+
   '<div class="mm5"><div class="mlist"><button class="mbig" data-a="go" data-v="modes"><span class="mic">🏁</span><span class="mtx"><b>JOUER</b><small>Choisis ton mode de jeu</small></span><span class="mar">›</span></button>'+
    '<div class="mgrid5">'+it('go','garage','🚘','GARAGE','Voitures & boutique')+it('go','winter','❄️','ÉVÉNEMENT','Défi de Noël',de)+it('go','missions','🎁','MISSIONS',dg?dg+' cadeau(x) à prendre':'Missions du jour',dg)+it('go','multi','📡','MULTIJOUEUR','Écran partagé · réseau')+it('go','settings','⚙️','PARAMÈTRES','')+it('quitgame','','⏻','QUITTER LE JEU','')+'</div></div></div>'+
   '<div class="mfoot"><button class="mmus" data-a="go" data-v="music"><span class="mmi">♪</span><b>MUSIQUE</b><em>'+escH(song)+'</em></button><div class="mhint"><span><i class="kb a">A</i>SÉLECTIONNER</span><span><i class="kb b">B</i>RETOUR</span><span><i class="kb y">Y</i>OPTIONS</span><span><i class="kb x">X</i>GARAGE</span></div><button class="mcre" data-a="go" data-v="credits">CRÉDITS</button></div>'},
@@ -3738,7 +3741,7 @@ const metaBadge=()=>passClaimable()+evClaimable();
 /* ---------- profil / bannière ---------- */
 const frameCss=f=>{const F=FRAMES.find(x=>x.id===f)||FRAMES[0];return F.c.indexOf('gradient')>=0?'background:'+F.c:'background:'+F.c};
 function banner(){const m=M(),n=needXP(SV.level),ti=TITLES[m.ti]||TITLES[0];
-  return'<div class="tb pbn" style="'+bannerCss(m.bn)+'"><button class="pban" data-a="go" data-v="pinfo"><span class="pav" style="'+frameCss(m.fr)+'">'+avI(m.av)+'</span><span class="pin"><b>'+escH(myName()||'PILOTE')+(SV.profile.crew?' <u>['+escH(SV.profile.crew)+']</u>':'')+'</b><small>'+flagOf(SV.profile.cc)+' '+ti+' · NIV. '+SV.level+'</small><i class="xpb"><u style="width:'+Math.min(100,SV.xp/n*100)+'%"></u></i></span></button><button class="bgift" data-a="go" data-v="missions" aria-label="Cadeaux">🎁'+(metaBadge()?'<u></u>':'')+'</button><div class="cr"><b>'+SV.credits.toLocaleString('fr-FR')+'</b> PC</div></div>'}
+  const bc=bannerCss(m.bn),bg=(bc.match(/^background:([^;]+)/)||[0,'#0b0a16'])[1];return'<div class="tb pbn" style="'+bc+';--pbg:'+bg+'"><button class="pban" data-a="go" data-v="pinfo"><span class="pav" style="'+frameCss(m.fr)+'">'+avI(m.av)+'</span><span class="pin"><b>'+escH(myName()||'PILOTE')+(SV.profile.crew?' <u>['+escH(SV.profile.crew)+']</u>':'')+'</b><small>'+flagOf(SV.profile.cc)+' '+ti+' · NIV. '+SV.level+'</small><i class="xpb"><u style="width:'+Math.min(100,SV.xp/n*100)+'%"></u></i></span></button><button class="bgift" data-a="go" data-v="missions" aria-label="Cadeaux">🎁'+(metaBadge()?'<u></u>':'')+'</button><div class="cr"><b>'+SV.credits.toLocaleString('fr-FR')+'</b> PC</div></div>'}
 function pvBuy(k){const p=UI.pvw;if(!p||p.k!==k)return'';const m=M();let nm,pr;if(k==='av'){if(m.avs.includes(p.v))return'';nm=AV_N[p.v];pr=avPrice(p.v)}else{if(m.bns.includes(p.v))return'';const b=BANNERS.find(x=>x.id===p.v);nm=b.n;pr=bnPrice(b.r)}
   return'<div class="pbuy"><span>'+(k==='av'?'Avatar':'Bannière')+' « '+escH(nm)+' »</span><button class="btn sm" data-a="buyprof" data-v="'+k+':'+p.v+'"'+(SV.credits>=pr?'':' disabled')+'>ACHETER · '+pr.toLocaleString('fr-FR')+' PC</button></div>'}
 SCR.pinfo=()=>{const m=M(),n=needXP(SV.level),best=Object.keys(SV.best).length,rate=SV.stats.races?Math.round(SV.stats.wins/SV.stats.races*100):0,since=Math.max(1,Math.round((Date.now()-m.since)/864e5));
