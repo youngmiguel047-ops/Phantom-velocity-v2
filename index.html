@@ -906,12 +906,12 @@ function trackStats(T){let mk=0,ms=0;for(let i=0;i<T.n;i++){mk=Math.max(mk,Math.
 const RAR=['COMMON','RARE','EPIC','LEGENDARY','PHANTOM'];
 const CLS={D:'Entrée de gamme',C:'Sportive',B:'Muscle car',A:'Supercar',S:'Hypercar',X:'Prototype',R:'Rétro',V:'Phantom'};
 const CARS=[
-{id:'spark',name:'URBAN SPARK',cls:'D',rar:0,price:0,s:[42,48,62,52,40],drive:'FWD',mass:1050,L:4.1,W:1.82,H:1.4,style:'hatch',col:'#e8433d',snd:'i4'},
-{id:'kite',name:'KITE GT',cls:'D',rar:0,price:6000,s:[46,52,66,50,42],drive:'FWD',mass:1100,L:4.25,W:1.84,H:1.3,style:'hatch',col:'#3da5e8',snd:'i4'},
-{id:'falcon',name:'FALCON S2',cls:'C',rar:0,price:0,s:[58,60,72,55,52],drive:'RWD',mass:1300,L:4.65,W:1.94,H:1.36,style:'coupe',col:'#2f6bff',snd:'v6'},
+{id:'spark',name:'MINI COOPER S',cls:'D',rar:0,price:0,s:[42,48,62,52,40],drive:'FWD',mass:1050,L:3.88,W:1.94,H:1.55,style:'hatch',col:'#e8433d',snd:'i4',glb:'spark',drv:[0.4,1.05,-0.1],credit:'Mini Cooper S F56 — modèle 3D fourni par le joueur'},
+{id:'kite',name:'CIVIC TYPE R',cls:'D',rar:0,price:6000,s:[46,52,66,50,42],drive:'FWD',mass:1100,L:4.56,W:2.03,H:1.42,style:'hatch',col:'#3da5e8',snd:'i4',glb:'kite',drv:[0.4,0.9,-0.05],credit:'Honda Civic Type R — modèle 3D fourni par le joueur'},
+{id:'falcon',name:'GT-R R35',cls:'C',rar:0,price:0,s:[58,60,72,55,52],drive:'RWD',mass:1300,L:4.71,W:2.04,H:1.21,style:'coupe',col:'#2f6bff',snd:'v6',glb:'falcon',drv:[0.4,0.88,-0.05],credit:'Nissan GT-R R35 — modèle 3D fourni par le joueur'},
 {id:'meridian',name:'M4 CSL',cls:'C',rar:1,price:14000,s:[62,64,76,58,55],drive:'AWD',mass:1400,L:4.45,W:1.91,H:1.30,style:'coupe',col:'#e9ebf2',snd:'v6',glb:'meridian',drv:[.38,1.06,.15],credit:'This work is based on "BMW M4csl" (https://sketchfab.com/3d-models/bmw-m4csl-b53782a00cc240a191d5d7d005af1423) by Mpgs Studios (https://sketchfab.com/mpgs.studio) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)'},
 {id:'coupe98',name:'WRANGLER',cls:'R',rar:0,price:8000,s:[54,54,60,62,46],drive:'RWD',mass:1250,L:4.3,W:2.04,H:1.82,style:'retro',col:'#2fd6a0',snd:'flat6',glb:'coupe98',drv:[.4,1.40,-.52],drvBare:1,credit:'Modèle 3D "2007 Jeep Wrangler Rubicon" (Sketchfab) — auteur et licence non fournis, usage privé uniquement'},
-{id:'nova',name:'RETRO NOVA',cls:'R',rar:1,price:15000,s:[62,60,64,66,52],drive:'RWD',mass:1280,L:4.4,W:1.86,H:1.24,style:'retro',col:'#ff7a3d',snd:'flat6'},
+{id:'nova',name:'911 CARRERA 4S',cls:'R',rar:1,price:15000,s:[62,60,64,66,52],drive:'RWD',mass:1280,L:4.52,W:2.04,H:1.3,style:'retro',col:'#ff7a3d',snd:'flat6',glb:'nova',drv:[0.4,0.92,0.1],credit:'Porsche 911 Carrera 4S — modèle 3D fourni par le joueur'},
 {id:'hell',name:'MUSTANG GT',cls:'B',rar:1,price:22000,s:[70,80,50,86,58],drive:'RWD',mass:1800,L:4.9,W:2.12,H:1.39,style:'muscle',col:'#a30f1e',snd:'v8',glb:'hell',drv:[.42,1.22,-.5],drvBare:1,credit:'Modèle 3D "2018 Ford Mustang GT Convertible" (Sketchfab) — auteur et licence non fournis, usage privé uniquement'},
 {id:'bulldog',name:'CHARGER R/T 69',cls:'B',rar:1,price:26000,s:[74,82,48,90,60],drive:'RWD',mass:1900,L:5.0,W:1.88,H:1.44,style:'muscle',col:'#3b414d',snd:'v8',glb:'bulldog',drv:[.38,1.06,0],credit:'Modèle 3D "1969 Dodge Charger R/T" (Sketchfab) — auteur et licence non fournis, usage privé uniquement'},
 {id:'viper',name:'NIGHT VIPER R',cls:'A',rar:2,price:48000,s:[84,84,84,62,70],drive:'RWD',mass:1450,L:4.6,W:1.98,H:1.17,style:'wedge',col:'#12301f',snd:'v10',neon:'#6aff3d'},
@@ -922,7 +922,7 @@ const CARS=[
 {id:'halo',name:'HALO PROTO',cls:'X',rar:3,price:100000,s:[92,94,84,52,96],drive:'AWD',mass:1200,L:4.7,W:2.0,H:1.05,style:'proto',col:'#7d5cff',snd:'ev',neon:'#a56bff'},
 {id:'phantom',name:'PHANTOM GT',cls:'V',rar:4,price:120000,s:[96,90,86,75,92],drive:'AWD',mass:1500,L:4.85,W:2.06,H:1.06,style:'wedge',col:'#0c0a14',snd:'v12',neon:'#8a4dff'},
 {id:'wraith',name:'WRAITH 01',cls:'V',rar:4,price:140000,s:[99,92,88,70,95],drive:'AWD',mass:1420,L:4.85,W:2.06,H:1.06,style:'hyper',col:'#26090f',snd:'ev',neon:'#ff2e4d'},
-{id:'stepster',name:'VOLT STEPSTER',cls:'A',rar:2,price:64000,s:[88,97,76,50,94],drive:'AWD',mass:1320,L:4.3,W:1.92,H:1.12,style:'roadster',col:'#d9dce4',snd:'ev',neon:'#ff4d5e'},
+{id:'stepster',name:'ROADSTER 2020',cls:'A',rar:2,price:64000,s:[88,97,76,50,94],drive:'AWD',mass:1320,L:4.25,W:1.71,H:1.08,style:'roadster',col:'#d9dce4',snd:'ev',neon:'#ff4d5e',glb:'stepster',drv:[0.38,0.78,0.1],credit:'Tesla Roadster 2020 — modèle 3D fourni par le joueur'},
 {id:'rosso',name:'ROSSO FAST S',cls:'A',rar:2,price:58000,s:[88,82,80,60,72],drive:'RWD',mass:1480,L:4.7,W:1.98,H:1.18,style:'gt',col:'#d4141f',snd:'v12',neon:'#ff3b3b'},
 {id:'xstar',name:'XENO X-STAR',cls:'S',rar:3,price:105000,s:[97,90,84,54,88],drive:'AWD',mass:1400,L:4.9,W:2.1,H:1.04,style:'hyper',col:'#b6e30b',snd:'v10',neon:'#b6e30b'},
 {id:'caspita',name:'CASPITA F1',cls:'S',rar:3,price:118000,s:[96,90,82,56,86],drive:'RWD',mass:1150,L:4.75,W:2.11,H:1.15,style:'hyper',col:'#c9b27c',snd:'v12',glb:'caspita',drv:[.42,.86,-.1],credit:'"Jiotto Caspita F1 Road Car 1989" par Alex.Ka. (Sketchfab) — modèle d\'origine de jeu vidéo, usage privé uniquement'},
@@ -3645,21 +3645,8 @@ const AVATARS=AV_N,AV_FREE=16;
 const avPrice=i=>{if(i>=30){const j=i-30;return j<8?0:j<30?8000:j<50?15000:j<58?30000:60000}return i<AV_FREE?0:i<22?6000:i<28?15000:i===28?30000:60000},avRar=i=>{if(i>=30){const j=i-30;return j<8?0:j<30?1:j<50?2:3}return i<AV_FREE?0:i<22?1:i<28?2:3};
 const avI=i=>'<i class="avi avi'+(((+i)||0)%AV_B64.length)+'"></i>';
 const BANNERS=[
- {id:'b0',n:'Nuit étoilée',r:0,bg:'linear-gradient(120deg,#0b0d2c,#241257 60%,#0a2a55)',st:1},
- {id:'b1',n:'Violet PV',r:0,bg:'linear-gradient(120deg,#1a0b3a,#5b1fb0 60%,#ff3d7f)',st:1},
- {id:'b2',n:'Course de nuit',r:0,bg:'linear-gradient(120deg,#05060d,#122046 55%,#38e1ff)',st:0},
- {id:'b3',n:'Candy',r:1,bg:'linear-gradient(120deg,#7a0f2a,#e8433d 55%,#ffffff 140%)',st:1},
- {id:'b4',n:'Aurore boréale',r:2,bg:'linear-gradient(120deg,#062a3a,#19d9bd 45%,#8a4dff)',st:1},
- {id:'b5',n:'Sapin lumineux',r:2,bg:'linear-gradient(120deg,#05261a,#0f6b3a 55%,#ffd24d 150%)',st:1},
- {id:'b6',n:'Feu de cheminée',r:2,bg:'linear-gradient(120deg,#2a0a05,#b3300f 55%,#ffb020)',st:0},
- {id:'b7',n:'Glace néon',r:3,bg:'linear-gradient(120deg,#07203d,#38e1ff 50%,#e9fbff)',st:1},
- {id:'b8',n:'Forêt de givre',r:3,bg:'linear-gradient(120deg,#0a1a1c,#2b6f6a 55%,#cfeff0 150%)',st:1},
- {id:'b9',n:'Or royal',r:4,bg:'linear-gradient(120deg,#2a1a02,#c9a24a 50%,#fff1b8)',st:1},
- {id:'b10',n:'Aurore vivante',r:4,bg:'linear-gradient(100deg,#062a3a,#19d9bd,#8a4dff,#ff3d7f,#19d9bd,#062a3a)',st:0,an:1,shop:90000},
- {id:'b11',n:'Flammes vivantes',r:4,bg:'linear-gradient(100deg,#2a0a05,#b3300f,#ffb020,#ff4a0a,#b3300f,#2a0a05)',st:0,an:1,shop:90000},
- {id:'b12',n:'Néon pulsé',r:4,bg:'linear-gradient(100deg,#07203d,#38e1ff,#ff3d7f,#8a4dff,#38e1ff,#07203d)',st:0,an:1,shop:110000},
- {id:'b13',n:'Galaxie mouvante',r:4,bg:'linear-gradient(100deg,#0a0526,#3a1a8a,#b36bff,#1a0b5a,#3a1a8a,#0a0526)',st:0,an:1,shop:120000}];
-BN_IMG_N.forEach((n,k)=>BANNERS.push({id:'bi'+k,n:n,r:k<6?0:k<20?1:k<38?2:k<46?3:4,img:k,bg:'#0b0a16'}));
+];
+BN_IMG_N.forEach((n,k)=>BANNERS.push(Object.assign({id:'bi'+k,n:n,r:k<6?0:k<20?1:k<38?2:k<46?3:4,img:k,bg:'#0b0a16'},k>=46?{shop:95000}:{})));
 const bnPrice=r=>[0,8000,15000,30000,60000][r];
 const bannerCss=id=>{const B=BANNERS.find(x=>x.id===id)||BANNERS[0],dots=B.st?'radial-gradient(circle at 9% 28%,rgba(255,255,255,.9) 0 1.3px,transparent 2px),radial-gradient(circle at 34% 74%,rgba(255,255,255,.75) 0 1.1px,transparent 2px),radial-gradient(circle at 63% 22%,rgba(255,255,255,.85) 0 1.2px,transparent 2px),radial-gradient(circle at 88% 66%,rgba(255,255,255,.8) 0 1.3px,transparent 2px),':'';if(B.img!=null)return'background:var(--bi'+B.img+') center/cover no-repeat,#0b0a16;border-color:rgba(255,255,255,.35)';return'background:'+dots+B.bg+(B.an?';background-size:300% 100%;animation:bnflow 7s linear infinite':'')+';border-color:rgba(255,255,255,.35)'};
 const FRAMES=[{id:'f0',n:'Classique',c:'#8a90a8',r:0},{id:'f1',n:'Bronze',c:'#c98a52',r:1},{id:'f2',n:'Argent',c:'#d5dbe8',r:1},{id:'f3',n:'Or',c:'#ffd24d',r:2},{id:'f4',n:'Néon',c:'#38e1ff',r:2},{id:'f5',n:'Givre',c:'#9fe0ff',r:3},{id:'f6',n:'Aurore',c:'linear-gradient(135deg,#38e1ff,#b36bff,#ff3d7f)',r:4}];
@@ -3693,10 +3680,10 @@ const PARTKINDS=[['tire','PNEUS',TIRES,'t0'],['eng','MOTEUR',ENGS,'e0'],['chs','
 const allParts=()=>[].concat(TIRES,ENGS,CHSS,NITS);
 const PASS_PTS=6;
 const GIFTS_PASS=[{k:'cr',v:3000},{k:'part',v:'t1'},{k:'skin',v:'candy'},{k:'cr',v:5000},{k:'frame',v:'f1'},{k:'part',v:'e1'},{k:'skin',v:'frost'},{k:'cr',v:8000},{k:'title',v:4},{k:'skin',v:'pine'},{k:'part',v:'c1'},{k:'skin',v:'santa'},{k:'cr',v:12000},{k:'frame',v:'f3'},{k:'part',v:'t2'},{k:'skin',v:'midnight'},{k:'part',v:'e2'},{k:'cr',v:20000},{k:'frame',v:'f4'},{k:'skin',v:'aurora'},{k:'part',v:'t4'},{k:'cr',v:25000},{k:'skin',v:'toxic'},{k:'part',v:'c3'},{k:'skin',v:'sunset'},{k:'skin',v:'sakura'},{k:'skin',v:'phantomx'},{k:'cr',v:60000}];
-[[3,{k:'avatar',v:16}],[7,{k:'banner',v:'b4'}],[12,{k:'avatar',v:18}],[17,{k:'banner',v:'b5'}],[21,{k:'avatar',v:20}]].forEach(a=>{if(GIFTS_PASS[a[0]]&&GIFTS_PASS[a[0]].k==='cr')GIFTS_PASS[a[0]]=a[1]});
+[[3,{k:'avatar',v:16}],[7,{k:'banner',v:'bi21'}],[12,{k:'avatar',v:18}],[17,{k:'banner',v:'bi30'}],[21,{k:'avatar',v:20}]].forEach(a=>{if(GIFTS_PASS[a[0]]&&GIFTS_PASS[a[0]].k==='cr')GIFTS_PASS[a[0]]=a[1]});
 const EV_END=new Date(2027,0,6,23,59,0).getTime();
 const EV_TIERS=[[5,{k:'cr',v:4000}],[12,{k:'skin',v:'krampus'}],[20,{k:'part',v:'t3'}],[30,{k:'cr',v:9000}],[42,{k:'frame',v:'f5'}],[55,{k:'part',v:'c2'}],[70,{k:'skin',v:'blizzard'}],[88,{k:'part',v:'e3'}],[108,{k:'title',v:9}],[130,{k:'part',v:'c4'}],[155,{k:'cr',v:40000}],[185,{k:'skin',v:'goldrush'}],[220,{k:'frame',v:'f6'}],[260,{k:'part',v:'e4'}],[300,{k:'cr',v:80000}]];
-[[3,{k:'avatar',v:23}],[10,{k:'avatar',v:29}],[6,{k:'banner',v:'b7'}]].forEach(a=>{const t=EV_TIERS[a[0]];if(t&&(t[1].k==='cr'||t[1].k==='frame'&&0))t[1]=a[1]});
+[[3,{k:'avatar',v:23}],[10,{k:'avatar',v:29}],[6,{k:'banner',v:'bi40'}]].forEach(a=>{const t=EV_TIERS[a[0]];if(t&&(t[1].k==='cr'||t[1].k==='frame'&&0))t[1]=a[1]});
 const MLIFE=[
  {id:'l1',t:'Terminer 10 courses',s:'races',g:10,p:5},{id:'l2',t:'Terminer 50 courses',s:'races',g:50,p:10},{id:'l3',t:'Gagner une course',s:'wins',g:1,p:2},{id:'l4',t:'Gagner 5 courses',s:'wins',g:5,p:4},{id:'l5',t:'Gagner 25 courses',s:'wins',g:25,p:10},
  {id:'l6',t:'Finir 10 fois sur le podium',s:'podiums',g:10,p:5},{id:'l7',t:'Gagner une Élimination',s:'elimW',g:1,p:4},{id:'l8',t:'Gagner 5 Éliminations',s:'elimW',g:5,p:8},{id:'l9',t:'Battre 3 records en contre-la-montre',s:'ttRec',g:3,p:4},
@@ -3711,7 +3698,7 @@ const MEVT=[
  {id:'e1',t:'Gagner 2 courses',s:'wins',g:2,p:6},{id:'e2',t:'Courir 5 fois en décor de Noël',s:'xmRaces',g:5,p:6},{id:'e3',t:'Finir 3 fois sur le podium',s:'podiums',g:3,p:6},{id:'e4',t:'Survivre au Blizzard',s:'stormW',g:1,p:8},{id:'e5',t:'Réussir 20 drifts',s:'drifts',g:20,p:6},{id:'e6',t:'Toucher 15 adversaires',s:'hits',g:15,p:6},{id:'e7',t:'Gagner une Élimination',s:'elimW',g:1,p:8},{id:'e8',t:'Faire 5 nitros parfaits',s:'perfects',g:5,p:6}];
 /* ---------- état ---------- */
 function M(){let m=SV.meta;if(!m){m=SV.meta={pts:0,ev:0,claimed:{},evc:{},st:{},d:{day:-1,p:{}},e:{base:{}},skins:['steel','racing','ruby'],parts:['t0','e0','c0'],frames:['f0'],titles:[0],av:0,fr:'f0',ti:0,tracks:{},seen:0,notif:true,since:Date.now(),done:{},edone:{}};m.st.races=SV.stats.races||0;m.st.wins=SV.stats.wins||0;m.e.base=Object.assign({},m.st)}
-  m.tracks=m.tracks||{};m.edone=m.edone||{};m.evc=m.evc||{};m.titles=m.titles||[0];m.frames=m.frames||['f0'];m.avs=m.avs||Array.from({length:AV_FREE},(_,i)=>i);m.bns=m.bns||['b0','b1','b2','b3'];m.bn=m.bn||'b0';
+  m.tracks=m.tracks||{};m.edone=m.edone||{};m.evc=m.evc||{};m.titles=m.titles||[0];m.frames=m.frames||['f0'];m.avs=m.avs||Array.from({length:AV_FREE},(_,i)=>i);m.bns=(m.bns||['bi0','bi1','bi2','bi3']).filter(x=>BANNERS.some(b=>b.id===x));if(!m.bns.length)m.bns=['bi0','bi1','bi2','bi3'];if(!m.bns.includes(m.bn))m.bn=m.bns[0];
   if(m.d.day!==dayIdx())m.d={day:dayIdx(),p:{}};return m}
 const dayPick=()=>{const d=dayIdx(),R=dayRng(d),pool=MDAILY.slice();for(let i=pool.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
   return pool.slice(0,4).map(q=>{const span=q.x-q.g,g=q.g+(span>0?Math.round(R()*span):0),k=g/q.g;return{id:q.id,s:q.s,g,t:q.t.replace('#',g),p:Math.max(2,Math.round(q.p*(1+(k-1)*.35)))}})}
